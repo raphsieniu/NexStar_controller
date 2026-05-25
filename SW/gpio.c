@@ -1,0 +1,86 @@
+#include "gpio.h"
+
+void GPIO_Init(void)
+{
+	RCC->APB2ENR |= RCC_APB2ENR_IOPAEN | RCC_APB2ENR_IOPBEN;
+	
+	// AZ_SPEED config - floating input
+	AZ_SIG_PORT->CRL |= GPIO_CRL_CNF0_0;
+	AZ_SIG_PORT->CRL &= ~(GPIO_CRL_MODE0_0 | GPIO_CRL_MODE0_1 | GPIO_CRL_CNF0_1);
+	
+	// AZ_DIR config - floating input
+	AZ_SIG_PORT->CRL |= GPIO_CRL_CNF1_0;
+	AZ_SIG_PORT->CRL &= ~(GPIO_CRL_MODE1_0 | GPIO_CRL_MODE1_1 | GPIO_CRL_CNF1_1);
+	
+	// AZ_MOT_CW config - alternate output PP, 2MHz
+	AZ_MOT_PORT->CRL |= GPIO_CRL_MODE0_1 | GPIO_CRL_CNF0_1;
+	AZ_MOT_PORT->CRL &= ~(GPIO_CRL_MODE0_0 | GPIO_CRL_CNF0_0);
+	
+	// AZ_MOT_CCW config - alternate output PP, 2MHz
+	AZ_MOT_PORT->CRL |= GPIO_CRL_MODE1_1 | GPIO_CRL_CNF1_1;
+	AZ_MOT_PORT->CRL &= ~(GPIO_CRL_MODE1_0 | GPIO_CRL_CNF1_0);
+	
+	// AZ_MOT_EN config - output PP, 2MHz
+	AZ_MOT_PORT->CRL |= GPIO_CRL_MODE2_1;
+	AZ_MOT_PORT->CRL &= ~(GPIO_CRL_MODE2_0 | GPIO_CRL_CNF2_0 | GPIO_CRL_CNF2_1);
+
+	// ALT_SPEED config - floating input
+	ALT_SIG_PORT->CRL |= GPIO_CRL_CNF2_0;
+	ALT_SIG_PORT->CRL &= ~(GPIO_CRL_MODE2_0 | GPIO_CRL_MODE2_1 | GPIO_CRL_CNF2_1);
+	
+	// ALT_DIR config - floating input
+	ALT_SIG_PORT->CRL |= GPIO_CRL_CNF3_0;
+	ALT_SIG_PORT->CRL &= ~(GPIO_CRL_MODE3_0 | GPIO_CRL_MODE3_1 | GPIO_CRL_CNF3_1);
+	
+	// ALT_MOT_CW config - alternate output PP, 2MHz
+	ALT_MOT_PORT->CRL |= GPIO_CRL_MODE6_1 | GPIO_CRL_CNF6_1;
+	ALT_MOT_PORT->CRL &= ~(GPIO_CRL_MODE6_0 | GPIO_CRL_CNF6_0);
+	
+	// ALT_MOT_CCW config - alternate output PP, 2MHz
+	ALT_MOT_PORT->CRL |= GPIO_CRL_MODE7_1 | GPIO_CRL_CNF7_1;
+	ALT_MOT_PORT->CRL &= ~(GPIO_CRL_MODE7_0 | GPIO_CRL_CNF7_0);
+	
+	// AZ_MOT_EN config - output PP, 2MHz
+	ALT_MOT_PORT->CRL |= GPIO_CRL_MODE5_1;
+	ALT_MOT_PORT->CRL &= ~(GPIO_CRL_MODE5_0 | GPIO_CRL_CNF5_0 | GPIO_CRL_CNF5_1);
+	
+	//UART_TX config - alternate output PP, 2MHz
+	UART_PORT->CRH |= GPIO_CRH_MODE9_1 | GPIO_CRH_CNF9_1;
+	UART_PORT->CRH &= ~(GPIO_CRH_MODE9_0 | GPIO_CRH_CNF9_0);
+	
+	//UART_RX config - floating input 
+	UART_PORT->CRH |= GPIO_CRH_CNF10_0;
+	UART_PORT->CRH &= ~(GPIO_CRH_MODE10_0 | GPIO_CRH_MODE10_1);
+	
+	//UART_CTS config - alternate output PP, 2MHz
+	UART_PORT->CRH |= GPIO_CRH_MODE11_1 | GPIO_CRH_CNF11_1;
+	UART_PORT->CRH &= ~(GPIO_CRH_MODE11_0 | GPIO_CRH_CNF11_0);
+	
+	//UART_RTS config - floating input
+	UART_PORT->CRH |= GPIO_CRH_CNF12_0;
+	UART_PORT->CRH &= ~(GPIO_CRH_MODE12_0 | GPIO_CRH_MODE12_1);
+}
+
+uint8_t AZ_GetDIR(void)
+{
+	if(AZ_MOT_PORT->IDR & (1<<AZ_DIR))
+	{
+		return AZ_DIR_CW;
+	}
+	else
+	{
+		return AZ_DIR_CCW;
+	}
+}
+	
+uint8_t ALT_GetDIR(void)
+{
+	if(ALT_MOT_PORT->IDR & (1<<ALT_DIR))
+	{
+		return ALT_DIR_CW;
+	}
+	else
+	{
+		return ALT_DIR_CCW;
+	}
+}
